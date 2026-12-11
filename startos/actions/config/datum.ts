@@ -1,7 +1,11 @@
 import { utils } from '@start9labs/start-sdk'
-import { configJson } from '../../fileModels/datum_gateway_config.json'
+import {
+  configJson,
+  updateConfigSection,
+} from '../../fileModels/datum_gateway_config.json'
 import { i18n } from '../../i18n'
 import { sdk } from '../../sdk'
+import { optionalConfigText, textPrefill } from '../../utils'
 
 const { InputSpec, Value } = sdk
 
@@ -32,7 +36,7 @@ const inputSpec = InputSpec.of({
     placeholder:
       'f21f2f0ef0aa1970468f22bad9bb7f4535146f8e4a8f646bebc93da3d89b1406f40d032f09a417d94dc068055df654937922d2c89522e3e8f6f0e649de473003',
     description: i18n(
-      'Public key of the DATUM server for initiating encrypted connection. Leave empty to auto-fetch.',
+      'Public key for the DATUM server. OCEAN has a built-in key. For another pool, enter its public key.',
     ),
   }),
   pool_pass_workers: Value.toggle({
@@ -92,6 +96,8 @@ export const datumConfig = sdk.Action.withInput(
     if (!datum) return {}
     return {
       ...datum,
+      pool_host: textPrefill(datum.pool_host),
+      pool_pubkey: textPrefill(datum.pool_pubkey),
       reward_sharing:
         datum.pool_host === '' && datum.pooled_mining_only === false
           ? 'never'
@@ -112,12 +118,11 @@ export const datumConfig = sdk.Action.withInput(
           ? 'datum-beta1.mine.ocean.xyz'
           : (input.pool_host ?? undefined)
 
-    await configJson.merge(effects, {
-      datum: utils.nullToUndefined({
-        ...input,
-        pool_host,
-        pooled_mining_only: sharing === 'require',
-      }),
-    })
+    await updateConfigSection(effects, 'datum', (datum) => ({
+      ...utils.nullToUndefined(input),
+      pool_host,
+      pool_pubkey: optionalConfigText(input.pool_pubkey, datum.pool_pubkey),
+      pooled_mining_only: sharing === 'require',
+    }))
   },
 )

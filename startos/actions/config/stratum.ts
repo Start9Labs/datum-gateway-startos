@@ -2,6 +2,7 @@ import { utils } from '@start9labs/start-sdk'
 import { configJson } from '../../fileModels/datum_gateway_config.json'
 import { i18n } from '../../i18n'
 import { sdk } from '../../sdk'
+import { textPrefill } from '../../utils'
 
 const { InputSpec, Value, List } = sdk
 
@@ -103,9 +104,11 @@ const inputSpec = InputSpec.of({
         spec: InputSpec.of({
           name: Value.text({
             name: i18n('Modifier name'),
-            required: true,
+            required: false,
             default: null,
-            description: null,
+            description: i18n(
+              'Leave blank to match miner usernames with nothing after the `~`.',
+            ),
           }),
           addresses: Value.list(
             List.obj(
@@ -120,7 +123,7 @@ const inputSpec = InputSpec.of({
                     default: null,
                     patterns: [
                       {
-                        regex: '[0-9a-zA-Z]{0,88}',
+                        regex: '[0-9a-zA-Z]{1,88}',
                         description: i18n('Must be a valid Bitcoin address.'),
                       },
                     ],
@@ -168,8 +171,10 @@ export const stratumConfig = sdk.Action.withInput(
       ...stratum,
       username_modifiers: stratum.username_modifiers.map((modifier) => ({
         ...modifier,
+        name: textPrefill(modifier.name),
         addresses: modifier.addresses.map((a) => ({
           ...a,
+          address: textPrefill(a.address),
           split: parseFloat((a.split * 100).toFixed(10)),
         })),
       })),
@@ -181,6 +186,7 @@ export const stratumConfig = sdk.Action.withInput(
       ...input,
       username_modifiers: input.username_modifiers.map((modifier) => ({
         ...modifier,
+        name: modifier.name ?? '',
         addresses: modifier.addresses.map((a) => ({
           ...a,
           split:

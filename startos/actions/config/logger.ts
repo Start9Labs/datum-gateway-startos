@@ -1,7 +1,11 @@
 import { utils } from '@start9labs/start-sdk'
-import { configJson } from '../../fileModels/datum_gateway_config.json'
+import {
+  configJson,
+  updateConfigSection,
+} from '../../fileModels/datum_gateway_config.json'
 import { i18n } from '../../i18n'
 import { sdk } from '../../sdk'
+import { optionalConfigText, textPrefill } from '../../utils'
 
 const { InputSpec, Value } = sdk
 
@@ -58,8 +62,17 @@ export const loggerConfig = sdk.Action.withInput(
 
   inputSpec,
 
-  async ({ effects }) => configJson.read((c) => c?.logger).const(effects),
+  async ({ effects }) =>
+    configJson
+      .read(({ logger }) => ({
+        ...logger,
+        log_file: textPrefill(logger.log_file),
+      }))
+      .const(effects),
 
   ({ effects, input }) =>
-    configJson.merge(effects, { logger: utils.nullToUndefined(input) }),
+    updateConfigSection(effects, 'logger', (logger) => ({
+      ...utils.nullToUndefined(input),
+      log_file: optionalConfigText(input.log_file, logger.log_file),
+    })),
 )

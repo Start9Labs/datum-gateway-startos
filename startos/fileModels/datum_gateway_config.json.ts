@@ -1,4 +1,5 @@
-import { FileHelper, z } from '@start9labs/start-sdk'
+import { FileHelper, T, z } from '@start9labs/start-sdk'
+import { i18n } from '../i18n'
 import { dataDir, knotsCookie, stratumPort, uiPort } from '../utils'
 import { sdk } from '../sdk'
 
@@ -120,6 +121,16 @@ const formShape = z.looseObject({
   datum: datumShape.catch(datumShape.parse({})),
 })
 
+type Config = z.infer<typeof formShape>
+
+function uniqueRecord<V>(entries: [string, V][], duplicateMessage: string) {
+  const record = Object.fromEntries(entries)
+  if (Object.keys(record).length !== entries.length) {
+    throw new Error(duplicateMessage)
+  }
+  return record
+}
+
 export const configJson = FileHelper.json(
   {
     base: sdk.volumes.main,
@@ -145,22 +156,35 @@ export const configJson = FileHelper.json(
         },
       }
     },
-    onWrite: (a: z.infer<typeof formShape>) => {
-      const modifiers: Record<string, Record<string, number>> = {}
-      for (const { name, addresses } of a.stratum.username_modifiers ?? []) {
-        const addressMap: Record<string, number> = {}
-        for (const { address, split } of addresses) {
-          addressMap[address ?? ''] = split
-        }
-        modifiers[name] = addressMap
-      }
-      return {
-        ...a,
-        stratum: {
-          ...a.stratum,
-          username_modifiers: modifiers,
-        },
-      }
-    },
+    onWrite: (a: Config) => ({
+      ...a,
+      stratum: {
+        ...a.stratum,
+        username_modifiers: uniqueRecord(
+          a.stratum.username_modifiers.map(({ name, addresses }) => [
+            name,
+            uniqueRecord(
+              addresses.map(({ address, split }) => [address, split]),
+              i18n('Use each Bitcoin address once per username modifier.'),
+            ),
+          ]),
+          i18n('Username modifier names must be unique.'),
+        ),
+      },
+    }),
   },
 )
+
+export function updateConfigSection<K extends keyof typeof formShape.shape>(
+  effects: T.Effects,
+  section: K,
+  patch: (current: Config[K]) => Partial<Config[K]>,
+) {
+  return configJson.update(effects, (current) => {
+    const config = current ?? formShape.parse({})
+    return {
+      ...config,
+      [section]: { ...config[section], ...patch(config[section]) },
+    }
+  })
+}

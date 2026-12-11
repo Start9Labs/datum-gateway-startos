@@ -19,6 +19,14 @@ export const stratumHostId = 'mining'
 export const uiInterfaceId = 'ui'
 export const stratumInterfaceId = 'stratum'
 
+export const textPrefill = (value: string | undefined) => value || null
+
+/** A blank form value preserves an explicitly empty config value. */
+export const optionalConfigText = (
+  value: string | null,
+  current: string | undefined,
+) => value ?? (current === '' ? '' : undefined)
+
 /**
  * bitcoind's RPC endpoint over the LXC bridge, as a URL. Routed through
  * `sdk.host.getBridgeAddress`, so this `.const()` restarts main only when bitcoind's RPC

@@ -115,11 +115,11 @@ Eight actions. Six configure the gateway, one sets the password, and one is driv
 
 ### Config — Mining, Datum, Stratum, Bitcoin RPC, API, Logger
 
-Six actions grouped under Config, each writing its own section of the config file. All are runnable running or stopped, all are pre-filled from the current file, all are safe to re-run, and all cost seconds plus a restart.
+Six actions grouped under Config, each writing its own section of the config file. All are runnable running or stopped, all are pre-filled from the current file, all are safe to re-run, and all cost seconds plus a restart. Saving a blank coinbase tag, pool public key, or log path preserves an explicit empty value already in the file rather than restoring the gateway's default.
 
 - **Mining Settings** carries the payout address and the coinbase tags. The address is the one field that must be set for the gateway to be useful.
 - **Datum** chooses between requiring collaborative reward sharing, preferring it, or never sharing — see [File Models](#file-models) for how that maps onto upstream's two fields — along with the pool's host, port, and public key. Defaults here point at OCEAN; changing them switches pool or moves to solo mining.
-- **Stratum** tunes what miners see: client limits, variable difficulty, the stale-share window, miner fingerprinting, and per-username payout splitting.
+- **Stratum** tunes what miners see: client limits, variable difficulty, the stale-share window, miner fingerprinting, and per-username payout splitting. A blank modifier name matches usernames with nothing after the `~` separator. Modifier names and addresses within each modifier cannot be repeated.
 - **Bitcoin RPC settings** carries the template refresh interval.
 - **API** controls whether the JSON API is enabled, and whether to allow insecure dashboard authentication, which some browsers require and which lowers the login's security.
 - **Logger** carries console and file log levels and the log file path.

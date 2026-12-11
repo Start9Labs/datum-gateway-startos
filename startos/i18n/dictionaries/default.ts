@@ -104,7 +104,7 @@ const dict = {
   'Remote DATUM server host/ip to use for decentralized pooled mining': 267,
   'Pool Port': 268,
   'Pool Pubkey': 270,
-  'Public key of the DATUM server for initiating encrypted connection. Leave empty to auto-fetch.': 271,
+  'Public key for the DATUM server. OCEAN has a built-in key. For another pool, enter its public key.': 271,
   'Pool Pass Workers': 272,
   'Pass stratum miner usernames as sub-worker names to the pool': 273,
   'Pool Pass Full Users': 274,
@@ -116,6 +116,9 @@ const dict = {
 
   'Enable JSON API': 281,
   'Expose JSON endpoints on the Web UI interface. Most statistics do not require authentication. Disabling this leaves the dashboard and block notifications available.': 282,
+  'Leave blank to match miner usernames with nothing after the `~`.': 283,
+  'Use each Bitcoin address once per username modifier.': 284,
+  'Username modifier names must be unique.': 285,
 
   // common
   'Must be alphanumeric.': 1000,

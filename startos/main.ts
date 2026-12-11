@@ -37,7 +37,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     { imageId: 'datum' },
     sdk.Mounts.of()
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: null,
         mountpoint: '/root',
         readonly: false,
@@ -99,13 +99,16 @@ export const main = sdk.setupMain(async ({ effects }) => {
       ready: {
         display: i18n('Number of Stratum Clients Connected'),
         trigger: sdk.trigger.cooldownTrigger(10000),
-        fn: async () => {
+        fn: async (signal) => {
           try {
-            const { stdout } = await datumSub.exec([
-              'sh',
-              '-c',
-              `curl -s 127.0.0.1:7152 | grep -A1 "Total Work Subscriptions" | tail -n 1 | sed 's/[^0-9]*//g'`,
-            ])
+            const { stdout } = await datumSub.exec(
+              [
+                'sh',
+                '-c',
+                `curl -s 127.0.0.1:7152 | grep -A1 "Total Work Subscriptions" | tail -n 1 | sed 's/[^0-9]*//g'`,
+              ],
+              { abort: signal },
+            )
             const num = stdout.toString().trim()
             if (num) {
               return {
@@ -129,13 +132,16 @@ export const main = sdk.setupMain(async ({ effects }) => {
       ready: {
         display: i18n('Estimated Hashrate'),
         trigger: sdk.trigger.cooldownTrigger(10000),
-        fn: async () => {
+        fn: async (signal) => {
           try {
-            const { stdout } = await datumSub.exec([
-              'sh',
-              '-c',
-              `curl -s 127.0.0.1:7152 | grep -A1 "Estimated Hashrate:" | tail -n 1 | sed 's/[^0-9\.?]*//g'`,
-            ])
+            const { stdout } = await datumSub.exec(
+              [
+                'sh',
+                '-c',
+                `curl -s 127.0.0.1:7152 | grep -A1 "Estimated Hashrate:" | tail -n 1 | sed 's/[^0-9\.?]*//g'`,
+              ],
+              { abort: signal },
+            )
             const num = stdout.toString().trim()
             if (num) {
               return {

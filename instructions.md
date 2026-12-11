@@ -47,7 +47,7 @@ Open the **Web UI** interface and log in with the admin password from setup. The
   - **prefer** — pool mine when possible, fall back to solo mining if the pool is unavailable.
   - **never** — solo mining only; rewards from any block you find go to the **Bitcoin Address** in the Mining Settings action.
 - **Mining Settings** — payout Bitcoin address, primary/secondary coinbase tags, coinbase unique ID.
-- **Stratum Server Settings** — thread and client limits, vardiff tuning, stale-share window, miner fingerprinting, and **Username modifiers** for splitting shares across multiple Bitcoin addresses by percentage (per modifier, splits must sum to 100).
+- **Stratum Server Settings** — thread and client limits, vardiff tuning, stale-share window, miner fingerprinting, and **Username modifiers** for splitting shares across multiple Bitcoin addresses by percentage. A blank modifier name matches usernames with nothing after the `~` separator. Use each address once per modifier, and make its splits add up to 100%.
 - **Bitcoin RPC settings** — how often Bitcoin sends updated templates.
 - **API** — **Enable JSON API** controls JSON endpoints on the Web UI interface and is enabled by default. Most statistics can be read without authentication, so limit Web UI access to trusted users. You can disable the JSON API without affecting the dashboard or Bitcoin block notifications. Toggle **Allow Insecure Authentication** if your browser (Safari) refuses to authenticate against the dashboard otherwise.
 - **Logger** — console and file log levels, optional log file path.

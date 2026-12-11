@@ -104,7 +104,7 @@ export default {
     267: 'Serveur DATUM distant (hôte/adresse IP) à utiliser pour le minage mutualisé décentralisé',
     268: 'Port de la pool',
     270: 'Clé publique de la pool',
-    271: 'Clé publique du serveur DATUM pour établir une connexion chiffrée. Laisser vide pour une récupération automatique.',
+    271: 'Clé publique du serveur DATUM. La clé OCEAN est intégrée. Pour un autre pool, saisissez sa clé publique.',
     272: 'Envoyer les worker à la pool',
     273: "Envoyer les noms d'utilisateur des mineurs stratum comme noms de sous-travailleurs au pool",
     274: "Envoyer les noms d'utilisateur complet",
@@ -116,6 +116,9 @@ export default {
 
     281: "Activer l'API JSON",
     282: "Expose les points d'accès JSON sur l'interface Web UI. La plupart des statistiques ne nécessitent pas d'authentification. La désactivation laisse le tableau de bord et les notifications de blocs disponibles.",
+    283: "Laissez vide pour les noms d'utilisateur des mineurs sans suffixe après le `~`.",
+    284: "N'utilisez chaque adresse Bitcoin qu'une seule fois par modificateur.",
+    285: 'Les noms de modificateurs doivent être uniques.',
 
     // common
     1000: 'Doit être alphanumérique.',

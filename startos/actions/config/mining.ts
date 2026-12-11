@@ -1,7 +1,11 @@
 import { utils } from '@start9labs/start-sdk'
-import { configJson } from '../../fileModels/datum_gateway_config.json'
+import {
+  configJson,
+  updateConfigSection,
+} from '../../fileModels/datum_gateway_config.json'
 import { i18n } from '../../i18n'
 import { sdk } from '../../sdk'
+import { optionalConfigText, textPrefill } from '../../utils'
 
 const { InputSpec, Value } = sdk
 
@@ -68,8 +72,25 @@ export const miningConfig = sdk.Action.withInput(
 
   inputSpec,
 
-  async ({ effects }) => configJson.read((c) => c?.mining).const(effects),
+  async ({ effects }) =>
+    configJson
+      .read(({ mining }) => ({
+        ...mining,
+        coinbase_tag_primary: textPrefill(mining.coinbase_tag_primary),
+        coinbase_tag_secondary: textPrefill(mining.coinbase_tag_secondary),
+      }))
+      .const(effects),
 
   ({ effects, input }) =>
-    configJson.merge(effects, { mining: utils.nullToUndefined(input) }),
+    updateConfigSection(effects, 'mining', (mining) => ({
+      ...utils.nullToUndefined(input),
+      coinbase_tag_primary: optionalConfigText(
+        input.coinbase_tag_primary,
+        mining.coinbase_tag_primary,
+      ),
+      coinbase_tag_secondary: optionalConfigText(
+        input.coinbase_tag_secondary,
+        mining.coinbase_tag_secondary,
+      ),
+    })),
 )
